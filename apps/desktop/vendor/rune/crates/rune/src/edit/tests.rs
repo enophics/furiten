@@ -817,7 +817,7 @@ fn html_import_export_and_paste_safe_subset() {
     let html = concat!(
         "<p>Hello <b>bold</b>, <strong style=\"font-style: italic\">both</strong>, ",
         "<u>under</u>, <del>struck</del>, <code>inline()</code>, and ",
-        "<a href=\"https://claw.ai\">link</a>",
+        "<a href=\"https://claw.sc\">link</a>",
         "<a href=\"javascript:alert(1)\">bad</a></p>",
         "<ul><li>first<ul><li>nested<br>soft</li></ul></li></ul>",
         "<ol><li>one</li><li>two</li></ol>",
@@ -833,7 +833,7 @@ fn html_import_export_and_paste_safe_subset() {
     assert!(e.marks().iter().any(|m| m.mark == Mark::Underline));
     assert!(e.marks().iter().any(|m| m.mark == Mark::Strike));
     assert!(e.marks().iter().any(|m| m.mark == Mark::Code));
-    assert!(e.marks().iter().any(|m| m.mark == Mark::Link("https://claw.ai".into())));
+    assert!(e.marks().iter().any(|m| m.mark == Mark::Link("https://claw.sc".into())));
     assert!(!e.marks().iter().any(|m| matches!(&m.mark, Mark::Link(u) if u.starts_with("javascript:"))));
     assert_eq!(
         e.blocks(),
