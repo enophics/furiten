@@ -1,0 +1,54 @@
+[package]
+name = "furiten-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Its own workspace: Rune's dependency tree is large, and the root workspace stays fast. The vendored Rune stays out
+# of it, so fmt, clippy and tests leave it alone and it builds like any other dependency.
+[workspace]
+exclude = ["vendor"]
+
+[dependencies]
+# The app hosts the core, so it needs all of it: hub sync and import.
+furiten-core = { path = "../../crates/core" }
+# Rune is vendored from rev 77dd9132 with the caret blink from enophics/rune#54 applied (vendor/rune/README.md).
+# Go back to a git `rev` once that PR lands.
+rune = { path = "vendor/rune/crates/rune", default-features = false, features = ["dbus", "embedded-fonts", "native-file-dialog"] }
+rune-kit = { path = "vendor/rune/crates/rune-kit", features = ["markdown"] }
+# The editor styles Markdown in place with the parser rune-kit renders it with (already in the tree, through
+# rune-kit's `markdown` feature), so what's styled is what renders.
+pulldown-cmark = { version = "=0.13.6", default-features = false }
+# Enophic's look (the Claw theme): kit tokens, the ember brand scale, Inter and IBM Plex Mono.
+rune-theme-claw = { path = "vendor/rune/themes/claw" }
+# The web access QR code in Settings, drawn as Rune boxes (no image or SVG output needed).
+qrcode = { version = "=0.14.1", default-features = false }
+# The updater's target files and the manifest's decisions, as the release protocol writes them. `derive` is what
+# the shared test vectors compare against; the same version the core pins.
+serde = { version = "=1.0.229", features = ["derive"] }
+# The updater's HTTPS to Enophic's release service: platform TLS through the system's proxy, one blocking client.
+# The same ureq Hex's updater rides on (3.4 checks the `native-tls` feature's name, not `native-tls-no-default`).
+ureq = { version = "=3.4.2", default-features = false, features = ["native-tls"] }
+# The updater checks every download against the manifest's SHA-256.
+sha2 = "=0.11.0"
+# The update rollout bucket is drawn once, from the OS's secure source.
+getrandom = "=0.4.3"
+# The updater's errors, carried with context; the same line Hex's updater uses.
+eyre = "=0.6.12"
+# The updater's macOS half: bundle swaps (`renamex_np`), write access, App Translocation.
+libc = "=0.2.191"
+
+# The updater's manifest parsing, beside the core's own JSON lines.
+serde_json = "=1.0.154"
+
+[dev-dependencies]
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 2
+
+# ICU4X prints data errors to stderr when debug assertions are on (release is silent). Parley's word segmenter has
+# no CJK dictionary, so every layout of Chinese or Japanese text logged "No segmentation model for complex script".
+[profile.dev.package.icu_provider]
+debug-assertions = false

@@ -1,0 +1,9 @@
+[package]
+name = "furiten-srs"
+description = "FSRS-6 scheduler for Furiten"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["rlib"]

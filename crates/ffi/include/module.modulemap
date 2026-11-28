@@ -1,0 +1,5 @@
+module FuritenCore {
+    header "furiten.h"
+    link "furiten_ffi"
+    export *
+}
